@@ -6,9 +6,9 @@ import { ThemeProvider } from "@/components/theme-provider";
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" });
 
 export const metadata: Metadata = {
-  title: "Orbiq — Where university work actually happens",
+  title: "Orbiq — Human judgment for AI answers",
   description:
-    "The academic collaboration network. Students, teachers and AI working together around assignments.",
+    "The trust layer between AI answers and academic submission. When AI isn't sure, Orbiq connects you to people who took your course.",
 };
 
 export default function RootLayout({

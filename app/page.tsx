@@ -4,20 +4,18 @@ import Link from "next/link";
 import { motion } from "framer-motion";
 import {
   GraduationCap,
-  Sparkles,
   UserRound,
   ArrowRight,
-  Heart,
-  MessageCircle,
+  Sparkles,
+  AlertTriangle,
+  Users,
+  CheckCircle2,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Progress } from "@/components/ui/progress";
-import { Avatar } from "@/components/ui/avatar";
 import { ThemeToggle } from "@/components/theme-toggle";
-import { users } from "@/lib/data";
 
 function GoogleIcon() {
   return (
@@ -38,13 +36,12 @@ const fadeUp = {
 export default function LoginPage() {
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden lg:flex-row">
-      {/* Ambient background */}
       <div className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-indigo-500/15 blur-3xl" />
         <div className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-fuchsia-500/10 blur-3xl" />
       </div>
 
-      {/* Left: brand + product proof */}
+      {/* Left: the loop, shown not told */}
       <div className="hidden flex-1 flex-col justify-between border-r bg-secondary/30 p-10 lg:flex xl:p-14">
         <Logo />
         <div className="max-w-md">
@@ -53,9 +50,9 @@ export default function LoginPage() {
             transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             className="text-4xl font-bold leading-[1.1] tracking-tight text-balance"
           >
-            Where university work{" "}
+            AI answers in seconds.{" "}
             <span className="bg-gradient-to-r from-indigo-500 to-fuchsia-500 bg-clip-text text-transparent">
-              actually happens.
+              Humans make it safe to submit.
             </span>
           </motion.h1>
           <motion.p
@@ -63,42 +60,44 @@ export default function LoginPage() {
             transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 1, 0.36, 1] }}
             className="mt-4 text-muted-foreground"
           >
-            Students, teachers and AI — collaborating around every assignment.
-            Not another LMS. Not another chatbot. A network built for real academic work.
+            When AI isn't sure your answer fits your course, Orbiq escalates it —
+            with full context — to people who took that exact course.
           </motion.p>
 
-          {/* Floating demo card */}
+          {/* The loop in three beats */}
           <motion.div
             {...fadeUp}
             transition={{ duration: 0.6, delay: 0.25, ease: [0.22, 1, 0.36, 1] }}
-            className="mt-8"
+            className="mt-8 space-y-3"
           >
-            <Card className="p-4 shadow-card-hover">
-              <div className="flex items-center gap-3">
-                <Avatar user={users.emily} size="sm" />
-                <div>
-                  <p className="text-sm font-semibold">Emily Carter</p>
-                  <p className="text-xs text-muted-foreground">Finished Literature Review · 2h</p>
-                </div>
-                <Badge variant="peer" className="ml-auto">Milestone</Badge>
-              </div>
-              <div className="mt-3">
-                <div className="mb-1.5 flex justify-between text-xs">
-                  <span className="text-muted-foreground">Progress</span>
-                  <span className="font-semibold text-primary">72%</span>
-                </div>
-                <Progress value={72} />
-              </div>
-              <div className="mt-3 flex items-center gap-4 text-xs text-muted-foreground">
-                <span className="flex items-center gap-1"><Heart className="h-3.5 w-3.5 fill-rose-500 text-rose-500" /> 24</span>
-                <span className="flex items-center gap-1"><MessageCircle className="h-3.5 w-3.5" /> 8</span>
-                <span className="ml-auto flex items-center gap-1 text-primary"><Sparkles className="h-3.5 w-3.5" /> AI found 3 references</span>
-              </div>
+            <Card className="flex items-center gap-3 p-3.5">
+              <Sparkles className="h-4 w-4 shrink-0 text-primary" />
+              <p className="text-sm">
+                <span className="font-semibold">AI:</span>{" "}
+                <span className="text-muted-foreground">“Conventions differ — I can't tell you what your course rewards.”</span>
+              </p>
+              <Badge variant="danger" className="ml-auto shrink-0">
+                <AlertTriangle className="h-3 w-3" /> Low confidence
+              </Badge>
+            </Card>
+            <Card className="flex items-center gap-3 p-3.5">
+              <Users className="h-4 w-4 shrink-0 text-primary" />
+              <p className="text-sm">
+                <span className="font-semibold">Maya · took STA 220:</span>{" "}
+                <span className="text-muted-foreground">“Dr. Ruiz wants the pattern acknowledged — he docks marks for hiding it.”</span>
+              </p>
+            </Card>
+            <Card className="flex items-center gap-3 border-emerald-500/40 p-3.5">
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-500" />
+              <p className="text-sm">
+                <span className="font-semibold">Resolved</span>{" "}
+                <span className="text-muted-foreground">— and remembered for the next student who hits this.</span>
+              </p>
             </Card>
           </motion.div>
         </div>
         <p className="text-xs text-muted-foreground">
-          Trusted at Westbrook University · Ashford Institute · Northgate College
+          Built for essay-heavy degrees · business, marketing, media, law, social sciences
         </p>
       </div>
 
@@ -116,18 +115,18 @@ export default function LoginPage() {
           >
             <h2 className="text-2xl font-bold tracking-tight">Welcome back</h2>
             <p className="mt-1.5 text-sm text-muted-foreground">
-              Your assignments, your people, your progress — one place.
+              Pick up where AI left off.
             </p>
 
             <div className="mt-8 space-y-3">
-              <Link href="/home" className="block">
+              <Link href="/workspace" className="block">
                 <Button variant="outline" size="lg" className="w-full justify-start gap-3 rounded-xl">
                   <GoogleIcon />
                   Continue with Google
                   <ArrowRight className="ml-auto h-4 w-4 text-muted-foreground" />
                 </Button>
               </Link>
-              <Link href="/home" className="block">
+              <Link href="/workspace" className="block">
                 <Button variant="outline" size="lg" className="w-full justify-start gap-3 rounded-xl">
                   <GraduationCap className="h-4 w-4 text-primary" />
                   Continue with University Email
@@ -141,26 +140,24 @@ export default function LoginPage() {
                 <div className="h-px flex-1 bg-border" />
               </div>
 
-              <Link href="/home" className="block">
+              <Link href="/workspace" className="block">
                 <Button size="lg" className="w-full justify-start gap-3 rounded-xl">
                   <UserRound className="h-4 w-4" />
-                  Continue as Guest
+                  Try it as Guest
                   <ArrowRight className="ml-auto h-4 w-4 opacity-70" />
                 </Button>
               </Link>
             </div>
 
             <p className="mt-6 text-center text-sm text-muted-foreground">
-              New to Orbiq?{" "}
+              New here?{" "}
               <Link href="/signup" className="font-semibold text-primary hover:underline">
                 Create an account
               </Link>
             </p>
 
             <p className="mt-6 text-center text-xs leading-relaxed text-muted-foreground">
-              By continuing you agree to our academic integrity policy.
-              <br />
-              AI on Orbiq supports teachers — it never replaces them.
+              Orbiq verifies your understanding — it never produces your work.
             </p>
           </motion.div>
         </div>

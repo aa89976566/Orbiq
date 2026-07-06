@@ -20,16 +20,67 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Avatar } from "@/components/ui/avatar";
-import { aiSession, recentSessions, currentUser } from "@/lib/data";
+import { aiSession, recentSessions, currentUser, type AiMessage } from "@/lib/data";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics";
+
+/** Demo brain: always answers, and is honest about the course-specific gap.
+ *  Swap this one function for a real LLM call later — nothing else changes. */
+function draftReply(question: string): AiMessage {
+  const q = question.trim().replace(/\s+/g, " ");
+  const short = q.length > 90 ? q.slice(0, 90) + "…" : q;
+  return {
+    id: `m-${Date.now()}`,
+    role: "ai",
+    confidence: "low",
+    text: `Here's my honest read on “${short}”: I can give you the general-principles answer with confidence — but the part that actually decides your mark is how your specific module expects this handled, and that convention varies by instructor. I can draft the safe version; I can't guarantee it's the version your course rewards.`,
+    uncertaintyNote:
+      "This depends on your module's conventions — someone who took your course will know.",
+  };
+}
 
 export default function WorkspacePage() {
   const router = useRouter();
   const [escalating, setEscalating] = React.useState(false);
   const [quietAsk, setQuietAsk] = React.useState(true);
   const [posting, setPosting] = React.useState(false);
+  const [messages, setMessages] = React.useState<AiMessage[]>(aiSession);
+  const [input, setInput] = React.useState("");
+  const [thinking, setThinking] = React.useState(false);
+  const [tier, setTier] = React.useState<"free" | "priority">("free");
+  const [asked, setAsked] = React.useState<string | null>(null);
+  const endRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    track("session_started");
+    if (aiSession.some((m) => m.confidence === "low")) {
+      track("low_confidence_shown");
+    }
+  }, []);
+
+  React.useEffect(() => {
+    if (messages.length > aiSession.length || thinking) {
+      endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+  }, [messages.length, thinking]);
+
+  const send = () => {
+    const q = input.trim();
+    if (!q || thinking) return;
+    track("user_message_sent");
+    setMessages((prev) => [...prev, { id: `u-${Date.now()}`, role: "user", text: q }]);
+    setAsked(q);
+    setInput("");
+    setThinking(true);
+    setTimeout(() => {
+      setMessages((prev) => [...prev, draftReply(q)]);
+      setThinking(false);
+      track("low_confidence_shown");
+    }, 1100);
+  };
 
   const publish = () => {
+    track("thread_posted", { quietAsk, tier });
     setPosting(true);
     setTimeout(() => router.push("/questions/anova-reporting"), 700);
   };
@@ -38,7 +89,7 @@ export default function WorkspacePage() {
     <div className="mx-auto grid max-w-6xl gap-8 px-4 py-6 lg:grid-cols-[1fr_300px] lg:px-8">
       <div className="min-w-0">
         <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="mb-6">
-          <h1 className="text-xl font-bold tracking-tight">Good morning, Ming</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Good morning, Ming</h1>
           <p className="mt-1 text-sm text-muted-foreground">
             Work with AI. When it isn't sure about <em>your course</em>, escalate to someone who took it.
           </p>
@@ -46,7 +97,7 @@ export default function WorkspacePage() {
 
         {/* Chat */}
         <div className="space-y-4">
-          {aiSession.map((m, i) => {
+          {messages.map((m, i) => {
             const isAi = m.role === "ai";
             return (
               <motion.div
@@ -69,13 +120,6 @@ export default function WorkspacePage() {
                     {m.text}
                   </div>
 
-                  {isAi && m.confidence === "high" && (
-                    <p className="flex items-center gap-1.5 px-1 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
-                      <span className="inline-block h-1.5 w-1.5 rounded-full bg-current" />
-                      High confidence — general statistics, not course-specific
-                    </p>
-                  )}
-
                   {/* The core interaction */}
                   {isAi && m.confidence === "low" && (
                     <motion.div
@@ -83,12 +127,18 @@ export default function WorkspacePage() {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: 0.5 }}
                     >
-                      <Card className="border-primary/30 bg-accent/60 p-3.5">
-                        <p className="flex items-start gap-2 text-[13px] leading-relaxed text-accent-foreground">
-                          <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
+                      <Card className="border-primary/50 bg-primary/[0.04] p-4">
+                        <p className="flex items-start gap-2 text-sm font-medium leading-relaxed">
+                          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
                           {m.uncertaintyNote}
                         </p>
-                        <Button size="sm" className="mt-2.5 gap-1.5" onClick={() => setEscalating(true)}>
+                        <Button
+                          className="mt-3 gap-1.5"
+                          onClick={() => {
+                            track("escalate_clicked");
+                            setEscalating(true);
+                          }}
+                        >
                           <Users className="h-3.5 w-3.5" /> Get a human take
                         </Button>
                       </Card>
@@ -100,10 +150,39 @@ export default function WorkspacePage() {
           })}
         </div>
 
-        {/* Composer */}
+        {/* Thinking indicator */}
+        {thinking && (
+          <motion.div
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="mt-4 flex gap-3"
+          >
+            <Avatar ai size="sm" />
+            <div className="flex items-center gap-1.5 rounded-2xl rounded-tl-sm border bg-card px-4 py-3 shadow-card">
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground/60" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground/60 [animation-delay:120ms]" />
+              <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-muted-foreground/60 [animation-delay:240ms]" />
+            </div>
+          </motion.div>
+        )}
+        <div ref={endRef} />
+
+        {/* Composer — live: type anything, it answers */}
         <div className="mt-6 flex items-center gap-3">
-          <Input placeholder="Ask about your assignment, argument, or analysis…" className="h-11 rounded-full" />
-          <Button size="icon" className="h-11 w-11 shrink-0" aria-label="Send">
+          <Input
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && send()}
+            placeholder="Ask about your assignment, argument, or analysis…"
+            className="h-11 rounded-full"
+          />
+          <Button
+            size="icon"
+            className="h-11 w-11 shrink-0"
+            aria-label="Send"
+            onClick={send}
+            disabled={!input.trim() || thinking}
+          >
             <Send className="h-4 w-4" />
           </Button>
         </div>
@@ -152,14 +231,6 @@ export default function WorkspacePage() {
           </Link>
         </Card>
 
-        <Card className="p-4">
-          <p className="text-sm font-semibold">Why escalate?</p>
-          <p className="mt-1.5 text-[13px] leading-relaxed text-muted-foreground">
-            ChatGPT gives speed. Reddit gives people. Orbiq gives you the one thing
-            neither can: whether the answer holds <em>for your course</em> — judged
-            by someone who took it, and remembered for the next student.
-          </p>
-        </Card>
       </aside>
 
       {/* Escalation modal */}
@@ -198,20 +269,56 @@ export default function WorkspacePage() {
                 <div className="space-y-4 px-5 py-4">
                   <p className="text-sm text-muted-foreground">
                     Your question, the AI's answer and the uncertainty point travel
-                    together — repliers see full context. Most questions get a human
-                    answer within a few hours.
+                    together — repliers see full context.
                   </p>
 
                   <div className="rounded-xl border bg-secondary/40 p-3.5 text-sm">
                     <p className="font-semibold leading-snug">
-                      Non-significant interaction but crossing profile plot — what
-                      does STA 220 expect in the write-up?
+                      {asked ??
+                        "Non-significant interaction but crossing profile plot — what does STA 220 expect in the write-up?"}
                     </p>
                     <div className="mt-2.5 space-y-1.5 text-xs text-muted-foreground">
-                      <p><span className="font-medium text-foreground">You asked:</span> report as 'no interaction', or mention the plot?</p>
-                      <p><span className="font-medium text-foreground">AI answered:</span> conventions differ — it can't tell what your course rewards.</p>
-                      <p className="flex items-start gap-1"><AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-amber-500" /> Needs someone who took STA 220.</p>
+                      <p><span className="font-medium text-foreground">AI answered:</span> the general principles — but not what your module rewards.</p>
+                      <p className="flex items-start gap-1"><AlertTriangle className="mt-0.5 h-3 w-3 shrink-0 text-primary" /> Needs someone who took your course.</p>
                     </div>
+                  </div>
+
+                  {/* Speed tiers — the business model in two cards */}
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setTier("free")}
+                      className={cn(
+                        "rounded-xl border p-3 text-left transition-all",
+                        tier === "free"
+                          ? "border-primary bg-accent ring-1 ring-primary/40"
+                          : "hover:border-primary/40 hover:bg-secondary/50"
+                      )}
+                    >
+                      <p className="text-sm font-semibold">Community</p>
+                      <p className="text-xs text-muted-foreground">Usually within a few hours</p>
+                      <p className="mt-1.5 text-sm font-bold">Free</p>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        track("priority_selected");
+                        setTier("priority");
+                      }}
+                      className={cn(
+                        "relative rounded-xl border p-3 text-left transition-all",
+                        tier === "priority"
+                          ? "border-primary bg-accent ring-1 ring-primary/40"
+                          : "hover:border-primary/40 hover:bg-secondary/50"
+                      )}
+                    >
+                      <Badge variant="ai" className="absolute -top-2 right-2">⚡ Fastest</Badge>
+                      <p className="text-sm font-semibold">Priority</p>
+                      <p className="text-xs text-muted-foreground">
+                        Under 1 hour, by someone who took it. Money back if not.
+                      </p>
+                      <p className="mt-1.5 text-sm font-bold">£3</p>
+                    </button>
                   </div>
 
                   <button
@@ -240,7 +347,11 @@ export default function WorkspacePage() {
                     Cancel
                   </Button>
                   <Button onClick={publish} disabled={posting} className="gap-1.5">
-                    {posting ? "Posting…" : (<>Ask people who took it <ArrowRight className="h-4 w-4" /></>)}
+                    {posting
+                      ? "Posting…"
+                      : tier === "priority"
+                        ? (<>Get priority answer · £3 <ArrowRight className="h-4 w-4" /></>)
+                        : (<>Ask people who took it <ArrowRight className="h-4 w-4" /></>)}
                   </Button>
                 </div>
               </Card>

@@ -58,10 +58,6 @@ export default function SignupPage() {
 
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden">
-      <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -top-40 left-1/3 h-96 w-96 rounded-full bg-indigo-500/15 blur-3xl" />
-      </div>
-
       <header className="flex items-center justify-between px-6 py-5 lg:px-10">
         <Link href="/"><Logo /></Link>
         <div className="flex items-center gap-3">

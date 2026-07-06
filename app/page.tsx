@@ -36,11 +36,6 @@ const fadeUp = {
 export default function LoginPage() {
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden lg:flex-row">
-      <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -top-40 left-1/4 h-96 w-96 rounded-full bg-indigo-500/15 blur-3xl" />
-        <div className="absolute bottom-0 right-0 h-96 w-96 rounded-full bg-fuchsia-500/10 blur-3xl" />
-      </div>
-
       {/* Left: the loop, shown not told */}
       <div className="hidden flex-1 flex-col justify-between border-r bg-secondary/30 p-10 lg:flex xl:p-14">
         <Logo />
@@ -51,7 +46,7 @@ export default function LoginPage() {
             className="text-4xl font-bold leading-[1.1] tracking-tight text-balance"
           >
             AI answers in seconds.{" "}
-            <span className="bg-gradient-to-r from-indigo-500 to-fuchsia-500 bg-clip-text text-transparent">
+            <span className="text-primary">
               Humans make it safe to submit.
             </span>
           </motion.h1>
@@ -143,7 +138,7 @@ export default function LoginPage() {
               <Link href="/workspace" className="block">
                 <Button size="lg" className="w-full justify-start gap-3 rounded-xl">
                   <UserRound className="h-4 w-4" />
-                  Try it as Guest
+                  Try it now — no signup
                   <ArrowRight className="ml-auto h-4 w-4 opacity-70" />
                 </Button>
               </Link>

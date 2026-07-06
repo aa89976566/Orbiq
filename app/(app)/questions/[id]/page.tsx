@@ -7,12 +7,10 @@ import { motion } from "framer-motion";
 import {
   ArrowLeft,
   Sparkles,
-  ShieldCheck,
   AlertTriangle,
   ArrowBigUp,
   CheckCircle2,
   Send,
-  Eye,
 } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -21,6 +19,7 @@ import { Input } from "@/components/ui/input";
 import { Avatar } from "@/components/ui/avatar";
 import { threads, users, roleBadge, currentUser, type Resolution } from "@/lib/data";
 import { cn } from "@/lib/utils";
+import { track } from "@/lib/analytics";
 
 const resolutionOptions: { id: Resolution; label: string }[] = [
   { id: "resolved", label: "✓ Resolved" },
@@ -45,6 +44,10 @@ export default function ThreadPage({
 
   const asker = users[thread.askerId];
 
+  React.useEffect(() => {
+    track("thread_viewed", { threadId: id });
+  }, [id]);
+
   const toggleVote = (rid: string) =>
     setVoted((prev) => {
       const next = new Set(prev);
@@ -52,6 +55,7 @@ export default function ThreadPage({
         next.delete(rid);
       } else {
         next.add(rid);
+        track("answer_upvoted");
       }
       return next;
     });
@@ -67,17 +71,11 @@ export default function ThreadPage({
 
       <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
         <Card className="p-6">
-          <div className="flex flex-wrap items-center gap-2 text-xs">
-            <Badge variant="ai">
-              <Sparkles className="h-3 w-3" /> Escalated from an AI session
-            </Badge>
-            <span className="font-medium text-primary">{thread.subject}</span>
-            <span className="ml-auto flex items-center gap-1 text-muted-foreground">
-              <Eye className="h-3.5 w-3.5" /> {thread.views}
-            </span>
-          </div>
+          <p className="text-xs text-muted-foreground">
+            Escalated from an AI session · {thread.subject}
+          </p>
 
-          <h1 className="mt-3 text-xl font-bold leading-snug tracking-tight text-balance">
+          <h1 className="mt-3 text-2xl font-bold leading-snug tracking-tight text-balance">
             {thread.title}
           </h1>
 
@@ -86,9 +84,7 @@ export default function ThreadPage({
             <div className="text-xs">
               <span className="font-medium">{asker.name}</span>
               {thread.quietAsk && (
-                <Badge variant="peer" className="ml-2">
-                  <ShieldCheck className="h-3 w-3" /> Quiet Ask
-                </Badge>
+                <span className="ml-2 text-muted-foreground">· Quiet Ask</span>
               )}
               <span className="ml-2 text-muted-foreground">{thread.timeAgo} ago</span>
             </div>
@@ -104,8 +100,8 @@ export default function ThreadPage({
               <span className="font-semibold">AI answered:</span>{" "}
               <span className="text-muted-foreground">{thread.context.aiAnswer}</span>
             </p>
-            <p className="flex items-start gap-1.5 rounded-lg bg-amber-500/10 p-2.5 text-[13px] text-amber-700 dark:text-amber-300">
-              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+            <p className="flex items-start gap-1.5 rounded-lg bg-primary/[0.06] p-2.5 text-[13px] font-medium">
+              <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-primary" />
               {thread.context.uncertainty}
             </p>
           </div>
@@ -121,7 +117,10 @@ export default function ThreadPage({
           <button
             key={o.id}
             type="button"
-            onClick={() => setResolution(o.id)}
+            onClick={() => {
+              track("verdict_set", { resolution: o.id });
+              setResolution(o.id);
+            }}
             className={cn(
               "rounded-full border px-3 py-1 text-xs font-medium transition-colors",
               resolution === o.id
@@ -197,7 +196,12 @@ export default function ThreadPage({
                       variant={isHelpful ? "secondary" : "ghost"}
                       size="sm"
                       className="ml-auto h-8 gap-1 text-xs"
-                      onClick={() => setHelpfulId(isHelpful ? null : r.id)}
+                      onClick={() => {
+                        if (!isHelpful) {
+                          track("helpful_marked", { threadId: id, replyId: r.id });
+                        }
+                        setHelpfulId(isHelpful ? null : r.id);
+                      }}
                     >
                       <CheckCircle2 className="h-3.5 w-3.5" />
                       {isHelpful ? "Marked most helpful" : "Mark most helpful"}

@@ -45,11 +45,6 @@ export function Shell({ children }: { children: React.ReactNode }) {
             </Link>
           ))}
         </nav>
-        <div className="px-4 pb-3 text-xs leading-relaxed text-muted-foreground">
-          AI answers in seconds.
-          <br />
-          Humans make it safe to submit.
-        </div>
         <div className="flex items-center gap-3 border-t px-4 py-4">
           <Avatar user={currentUser} size="sm" />
           <div className="min-w-0 flex-1">

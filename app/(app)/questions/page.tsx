@@ -2,16 +2,16 @@
 
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { Search, Sparkles, ShieldCheck, MessageCircle, Eye, CheckCircle2, HelpCircle, GitBranch } from "lucide-react";
+import { Search, Sparkles, ShieldCheck, MessageCircle, CheckCircle2, HelpCircle, GitBranch } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { threads, users, type Resolution } from "@/lib/data";
 
-const resolutionMeta: Record<Resolution, { label: string; icon: React.ElementType; variant: "peer" | "teacher" | "ai" }> = {
+const resolutionMeta: Record<Resolution, { label: string; icon: React.ElementType; variant: "peer" | "outline" }> = {
   resolved: { label: "Resolved", icon: CheckCircle2, variant: "peer" },
-  "still-unclear": { label: "Still unclear", icon: HelpCircle, variant: "teacher" },
-  "depends-on-module": { label: "Depends on module", icon: GitBranch, variant: "ai" },
+  "still-unclear": { label: "Still unclear", icon: HelpCircle, variant: "outline" },
+  "depends-on-module": { label: "Depends on module", icon: GitBranch, variant: "outline" },
 };
 
 export default function QuestionsPage() {
@@ -55,9 +55,6 @@ export default function QuestionsPage() {
               <span>{asker.name}</span>
               <span className="flex items-center gap-1">
                 <MessageCircle className="h-3.5 w-3.5" /> {t.replies.length} answers
-              </span>
-              <span className="flex items-center gap-1">
-                <Eye className="h-3.5 w-3.5" /> {t.views}
               </span>
               {t.newAnswers ? (
                 <Badge variant="ai" className="ml-auto">{t.newAnswers} new answers</Badge>

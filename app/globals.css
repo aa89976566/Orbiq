@@ -3,45 +3,49 @@
 @tailwind utilities;
 
 @layer base {
+  /* Jobs pass: a near-monochrome canvas. One accent colour, and it is
+     reserved for the one moment that matters — when AI admits uncertainty
+     and hands you to a human. Everything else earns attention with
+     typography and space, not colour. */
   :root {
-    --background: 240 20% 99%;
-    --foreground: 240 10% 8%;
+    --background: 0 0% 100%;
+    --foreground: 240 8% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 8%;
-    --primary: 243 75% 59%;
+    --card-foreground: 240 8% 10%;
+    --primary: 243 70% 56%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 240 5% 96%;
-    --secondary-foreground: 240 6% 10%;
-    --muted: 240 5% 96%;
-    --muted-foreground: 240 4% 46%;
-    --accent: 243 75% 96%;
-    --accent-foreground: 243 66% 45%;
+    --secondary: 240 6% 96%;
+    --secondary-foreground: 240 8% 10%;
+    --muted: 240 6% 96%;
+    --muted-foreground: 240 4% 42%;
+    --accent: 240 6% 96%;
+    --accent-foreground: 240 8% 10%;
     --destructive: 0 72% 51%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 6% 90%;
-    --input: 240 6% 90%;
-    --ring: 243 75% 59%;
-    --radius: 0.875rem;
+    --border: 240 6% 93%;
+    --input: 240 6% 88%;
+    --ring: 243 70% 56%;
+    --radius: 1rem;
   }
 
   .dark {
-    --background: 240 8% 6%;
-    --foreground: 240 6% 94%;
-    --card: 240 6% 9%;
-    --card-foreground: 240 6% 94%;
-    --primary: 243 85% 68%;
+    --background: 240 6% 7%;
+    --foreground: 0 0% 96%;
+    --card: 240 5% 10%;
+    --card-foreground: 0 0% 96%;
+    --primary: 243 85% 70%;
     --primary-foreground: 240 10% 6%;
     --secondary: 240 5% 14%;
-    --secondary-foreground: 240 6% 94%;
+    --secondary-foreground: 0 0% 96%;
     --muted: 240 5% 14%;
-    --muted-foreground: 240 5% 62%;
-    --accent: 243 40% 18%;
-    --accent-foreground: 243 90% 80%;
+    --muted-foreground: 240 4% 60%;
+    --accent: 240 5% 14%;
+    --accent-foreground: 0 0% 96%;
     --destructive: 0 62% 52%;
     --destructive-foreground: 0 0% 100%;
-    --border: 240 5% 16%;
-    --input: 240 5% 16%;
-    --ring: 243 85% 68%;
+    --border: 240 5% 15%;
+    --input: 240 5% 18%;
+    --ring: 243 85% 70%;
   }
 
   * {
